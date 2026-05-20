@@ -21,4 +21,9 @@ source .venv/bin/activate
 deactivate
 ```
 
+## Update the "raw" client as managed by clientele
+
+```bash
+clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json -a -r -o dimail/raw
+```
 
