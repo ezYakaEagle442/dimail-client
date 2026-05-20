@@ -1,1 +1,12 @@
+# Python venv
 venv/
+.venv/
+
+# Env vars with creds
+.env*
+
+# Vi swap file
+*.swp
+
+# Python crap
+__pycache__
