@@ -25,5 +25,7 @@ deactivate
 
 ```bash
 clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json -a -r -o dimail/raw
+cd dimail/raw
+sed -i -e 's/ = list\[\(.*\)\]/ = pydantic.RootModel[list[\1]]/g' schemas.py
 ```
 
