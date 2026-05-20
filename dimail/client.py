@@ -9,21 +9,17 @@ class IdContext:
     def __init__(self,
         client,
         mode: str,
-        login: str | None = None,
-        username: str | None = None,
     ):
         self.client = client
         self.saved_config = { key: value for key, value in client.config.items() }
         if mode == "basic":
-            if login is None:
-                login = client.username
+            login = client.username
             if login not in client.identities:
                 raise Exception(f"No known password for {login}")
             client.config["auth"] = ( login, client.identities[login]["password"] )
             client.config["headers"] = {}
         elif mode == "token":
-            raise Exception("Not yet implemented")
-            token = "42" # FIXME Get token
+            token = client.get_token()
             client.config["auth"] = None
             client.config["headers"] = {
                 "Authorization": f"Bearer {token}"
@@ -37,9 +33,9 @@ class IdContext:
         return self.client
 
     def __exit__(self, exception_type, exception_value, exception_traceback):
+        print("On sort")
         self.client.config = { key: value for key, value in self.saved_config.items() }
         self.client.reconfigure()
-        print("On sort")
         return False
 
 class NameContext:
@@ -48,47 +44,40 @@ class NameContext:
         username: str,
     ):
         self.client = client
+        self.username = username
+        self.saved_login = client.login
         self.saved_username = client.username
+
         client.username = username
+        if username in client.identities:
+            client.login = username
 
     def __enter__(self):
-        print("In NameContext")
+        print(f"In NameContext {self.username}")
         return self.client
 
     def __exit__(self, exception_type, exception_value, exception_traceback):
+        print(f"Leaving NameContext {self.username}")
         self.client.username = self.saved_username
-        self.client.reconfigure()
-        print("Leaving NameContext")
+        self.client.login = self.saved_login
         return False
 
 class Client:
     def __init__(self,
         url: str,
-        login: str | None = None,
-        password: str | None = None,
-        username: str | None = None,
     ):
         self.identities = {}
         self.tokens = {}
-        self.url = url
         self.raw_client = raw_client.client
+
+        # Those fields will be changed dynamically by the contexts described above.
+        self.login = None
         self.username = None
         self.config = {
             "base_url": url,
             "auth": None,
             "headers": {},
         }
-
-        if login is not None:
-            self.add_identity(
-                login = login,
-                password = password,
-            )
-
-        if username is not None:
-            self.use_identity(
-                username = username,
-            )
 
     def reconfigure(self):
         print(f"Re-configure avec {self.config}")
@@ -107,25 +96,39 @@ class Client:
 
         self.identities[login]["password"] = password
 
-        with IdContext(self, mode="basic", login=login) as xxx:
-            version = asyncio.run(raw_client.get_version_system_version_get())
-        print(version.version)
+        # Try to get version to see if the creds are valid
+        with self.use_identity(login):
+            self.get_version()
 
     def use_identity(self,
         username: str,
     ):
         return NameContext(self, username = username)
 
-#        if username in self.identities:
-#            self.config["auth"] = ( username, self.identities[username]["password"] )
+    ###
+    ### API verbs
+    ###
+
+    def get_version(self):
+        with IdContext(self, mode="basic"):
+            version = asyncio.run(raw_client.get_version_system_version_get())
+        print(version.version)
 
 
     def get_token(self,
         username: str | None = None,
     ):
+        if self.login not in self.tokens:
+            self.tokens[self.login] = {}
+        if username is None:
+            username = self.username
+        if username in self.tokens[self.login]:
+            return self.tokens[self.login][username]
         with IdContext(self, mode="basic"):
             token = asyncio.run(raw_client.login_for_access_token_token(username = username))
         print(token)
+        self.tokens[self.login][username] = token.access_token
+        return token.access_token
 
     def post_user(self,
         user: model.CreateUser,
@@ -133,3 +136,18 @@ class Client:
         with IdContext(self, mode="basic"):
             user = asyncio.run(raw_client.post_user_users(user))
         print(user)
+        return user
+
+    def get_domains(self):
+        with IdContext(self, mode="basic"):
+            domains = asyncio.run(raw_client.get_domains_domains(log_request = "force"))
+        print(domains.root)
+        return domains
+
+    def get_domain(self,
+        domain_name: str,
+    ):
+        with IdContext(self, mode="token"):
+            domain = asyncio.run(raw_client.get_domain_domains(domain_name = domain_name, log_request = "normal"))
+        print(domain)
+        return domain

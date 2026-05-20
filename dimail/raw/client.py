@@ -106,10 +106,10 @@ async def check_domain_domains(
 import pydantic
 @client.get(
     "/domains/{domain_name}",
-    response_map={200: schemas.Domain, 422: schemas.HTTPValidationError, 404: schemas.NotFound},
+#    response_map={200: schemas.Domain, 422: schemas.HTTPValidationError, 404: schemas.NotFound},
 )
 async def get_domain_domains(
-    domain_name: str, result: schemas.Domain | schemas.HTTPValidationError | schemas.NotFound
+    domain_name: str, result: schemas.Domain #| schemas.HTTPValidationError | schemas.NotFound
 ) -> schemas.Domain | schemas.HTTPValidationError:
     """Get a domain
 
