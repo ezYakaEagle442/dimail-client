@@ -6,6 +6,7 @@ client = dimail.Client(
     password = "toto",
 )
 
+# Si le serveur API est vierge, il faut créer l'admin:
 if False:
     with client.use_identity("admin"):
         client.post_user(
