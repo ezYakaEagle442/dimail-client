@@ -6,6 +6,8 @@ import enum
 
 import pydantic
 
+class NotFound(pydantic.BaseModel):
+    detail: str
 
 class Address(pydantic.BaseModel):
     domain_name: "DomainName"
