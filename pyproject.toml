@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dimail"
+version = "0.0.0"
+authors = [
+  { name="DINUM", email="abuse@numerique.gouv.fr" },
+]
+description = "Python client for DIMAIL management API"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+license = "GPL-3.0-only"
+license-files = ["LICEN[CS]E*"]
+
+[project.urls]
+Homepage = "https://gitlab.mim-libre.fr/dimail/dimail-client"
+Issues = "https://gitlab.mim-libre.fr/dimail/dimail-client/-/work_items"
