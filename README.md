@@ -1,6 +1,6 @@
 # dimail-client
 
-To be written.
+A python client to facilitate the use of [dimail-api](https://gitlab.mim-libre.fr/dimail/dimail-api).
 
 ## Setup the development environment
 
