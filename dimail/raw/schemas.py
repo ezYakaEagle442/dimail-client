@@ -554,17 +554,17 @@ class VisibleResources(pydantic.BaseModel):
     mailboxes: list[str]
 
 
-ResponseGetUsersUsersGet = list[User]
-ResponseGetDomainsDomainsGet = list[Domain]
+ResponseGetUsersUsersGet = pydantic.RootModel[list[User]]
+ResponseGetDomainsDomainsGet = pydantic.RootModel[list[Domain]]
 
 
 class SpecDomainDomains200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetAllowsAllowsGet = list[Allowed]
-ResponseGetIdentitiesDomainsDomainNameMailboxesUserNameIdentitiesGet = list[str]
-ResponseGetMailboxesDomainsDomainNameMailboxesGet = list[Mailbox]
+ResponseGetAllowsAllowsGet = pydantic.RootModel[list[Allowed]]
+ResponseGetIdentitiesDomainsDomainNameMailboxesUserNameIdentitiesGet = pydantic.RootModel[list[str]]
+ResponseGetMailboxesDomainsDomainNameMailboxesGet = pydantic.RootModel[list[Mailbox]]
 
 
 class PostIdentitiesDomains201Response(pydantic.BaseModel):
@@ -577,12 +577,12 @@ class ResponseCheckPasswordDomainsDomainNameMailboxesUserNameCheckPasswordPost(
     pass
 
 
-ResponseGetMailboxesV2V2DomainsDomainNameMailboxesGet = list[Mailbox2]
-ResponseGetMastersDomainsDomainNameMailboxesUserNameMasterOfGet = list[Secondary]
-ResponseGetMasteredsDomainsDomainNameMailboxesUserNameMasteredByGet = list[Secondary]
-ResponseGetAliasDomainsDomainNameAliasesGet = list[Alias]
-ResponseGetAliasesAliasesGet = list[PubAlias]
-ResponseGetDomainsAliasesDomainsGet = list[str]
+ResponseGetMailboxesV2V2DomainsDomainNameMailboxesGet = pydantic.RootModel[list[Mailbox2]]
+ResponseGetMastersDomainsDomainNameMailboxesUserNameMasterOfGet = pydantic.RootModel[list[Secondary]]
+ResponseGetMasteredsDomainsDomainNameMailboxesUserNameMasteredByGet = pydantic.RootModel[list[Secondary]]
+ResponseGetAliasDomainsDomainNameAliasesGet = pydantic.RootModel[list[Alias]]
+ResponseGetAliasesAliasesGet = pydantic.RootModel[list[PubAlias]]
+ResponseGetDomainsAliasesDomainsGet = pydantic.RootModel[list[str]]
 
 
 class CheckContextsSystemCheckContextsPost200Response(pydantic.BaseModel):
@@ -593,22 +593,22 @@ class GetDisconnectSystemDisconnect200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetMailboxesInfoSystemMailboxesInfoDomainNameGet = list[MailboxInfo]
-ResponseGetMailqueueSystemMailqueueDomainNameUserNameGet = list[str]
+ResponseGetMailboxesInfoSystemMailboxesInfoDomainNameGet = pydantic.RootModel[list[MailboxInfo]]
+ResponseGetMailqueueSystemMailqueueDomainNameUserNameGet = pydantic.RootModel[list[str]]
 
 
 class GetMoveMailboxSystemMoveMailbox200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetRateLimitsSystemRateLimitsGet = list[RateLimit]
+ResponseGetRateLimitsSystemRateLimitsGet = pydantic.RootModel[list[RateLimit]]
 
 
 class GetShutdownSystemShutdownGet200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetStoresInfoSystemStoresInfoGet = list[StoreInfo]
+ResponseGetStoresInfoSystemStoresInfoGet = pydantic.RootModel[list[StoreInfo]]
 
 
 class ImportDomainSystemImportDomain200Response(pydantic.BaseModel):
@@ -619,7 +619,7 @@ class PatchDatabaseSystemDatabase200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetCrashesLogsCrashesGet = list[CrashInfo]
+ResponseGetCrashesLogsCrashesGet = pydantic.RootModel[list[CrashInfo]]
 
 
 class ResponseChangePasswordWebhookChangepasswordPost(pydantic.BaseModel):
@@ -630,16 +630,16 @@ class GetDomainsPublicDomains200Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetIdentitiesIdentitiesGet = list[str]
+ResponseGetIdentitiesIdentitiesGet = pydantic.RootModel[list[str]]
 
 
 class PostIdentitiesIdentitiesPost201Response(pydantic.BaseModel):
     pass
 
 
-ResponseGetMyAliasesMyAliasesGet = list[str]
-ResponseGetMyDomainsMyDomainsGet = list[str]
-ResponseGetMyMailboxesMyMailboxesGet = list[str]
+ResponseGetMyAliasesMyAliasesGet = pydantic.RootModel[list[str]]
+ResponseGetMyDomainsMyDomainsGet = pydantic.RootModel[list[str]]
+ResponseGetMyMailboxesMyMailboxesGet = pydantic.RootModel[list[str]]
 
 
 def get_subclasses_from_same_file() -> list[typing.Type[pydantic.BaseModel]]:
