@@ -79,7 +79,7 @@ class Client:
 
     def reconfigure(self):
         print(f"Re-configure avec {self.config}")
-        self.raw_client = raw.dimail_api_client.Client(base_url = "coincoin")
+        self.raw_client = raw.api_client.Client(base_url = "coincoin")
         self.raw_client.set_httpx_client(
             httpx.Client(**self.config)
         )

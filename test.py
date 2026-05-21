@@ -12,7 +12,7 @@ async def main():
     if True:
         with await client.use_identity("admin"):
             await client.post_user(
-                user = dimail.raw2.models.CreateUser(
+                user = dimail.raw.models.CreateUser(
                     name = "admin",
                     password = "toto",
                     is_admin = True,
