@@ -1,13 +1,26 @@
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[project]
-name = "clientele_api_client"
-version = "0.1.0"
-dependencies = [
-    "clientele",
+[tool.poetry]
+name = "dimail-api-client"
+version = "Dev on feat/delete_domain at v0.6.7-19-g133d59d"
+description = "A client library for accessing Dimail API"
+authors = []
+readme = "README.md"
+packages = [
+    { include = "dimail_api_client" },
 ]
+include = ["dimail_api_client/py.typed"]
 
-[tool.mypy]
-plugins = ["clientele.mypy"]
+[tool.poetry.dependencies]
+python = "^3.10"
+httpx = ">=0.23.0,<0.29.0"
+attrs = ">=22.2.0"
+python-dateutil = "^2.8.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["F", "I", "UP"]
