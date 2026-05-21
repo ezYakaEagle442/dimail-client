@@ -1,1 +1,1 @@
-clientele
+openapi-python-client
