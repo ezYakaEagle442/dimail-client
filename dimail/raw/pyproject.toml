@@ -1,13 +1,13 @@
 [tool.poetry]
-name = "dimail-api-client"
+name = "api_client"
 version = "Dev on feat/delete_domain at v0.6.7-19-g133d59d"
 description = "A client library for accessing Dimail API"
 authors = []
 readme = "README.md"
 packages = [
-    { include = "dimail_api_client" },
+    { include = "api_client" },
 ]
-include = ["dimail_api_client/py.typed"]
+include = ["api_client/py.typed"]
 
 [tool.poetry.dependencies]
 python = "^3.10"
