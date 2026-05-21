@@ -9,9 +9,11 @@ class IdContext:
     def __init__(self,
         client,
         mode: str,
+        token: str | None = None,
     ):
         self.client = client
         self.saved_config = { key: value for key, value in client.config.items() }
+        self.mode = mode
         if mode == "basic":
             login = client.username
             if login not in client.identities:
@@ -19,7 +21,6 @@ class IdContext:
             client.config["auth"] = ( login, client.identities[login]["password"] )
             client.config["headers"] = {}
         elif mode == "token":
-            token = client.get_token()
             client.config["auth"] = None
             client.config["headers"] = {
                 "Authorization": f"Bearer {token}"
@@ -87,7 +88,7 @@ class Client:
             )
         )
 
-    def add_identity(self,
+    async def add_identity(self,
         login: str,
         password: str,
     ):
@@ -97,25 +98,35 @@ class Client:
         self.identities[login]["password"] = password
 
         # Try to get version to see if the creds are valid
-        with self.use_identity(login):
-            self.get_version()
+        with await self.use_identity(login):
+            await self.get_version()
 
-    def use_identity(self,
+    async def use_identity(self,
         username: str,
     ):
         return NameContext(self, username = username)
 
     ###
+    ### Auth contexts
+    ###
+
+    async def basic_auth(self):
+        return IdContext(self, mode = "basic")
+
+    async def token_auth(self):
+        return IdContext(self, mode = "token", token = await self.get_token())
+
+    ###
     ### API verbs
     ###
 
-    def get_version(self):
-        with IdContext(self, mode="basic"):
-            version = asyncio.run(raw_client.get_version_system_version_get())
+    async def get_version(self):
+        with await self.basic_auth():
+            version = await raw_client.get_version_system_version_get()
         print(version.version)
 
 
-    def get_token(self,
+    async def get_token(self,
         username: str | None = None,
     ):
         if self.login not in self.tokens:
@@ -124,30 +135,30 @@ class Client:
             username = self.username
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
-        with IdContext(self, mode="basic"):
-            token = asyncio.run(raw_client.login_for_access_token_token(username = username))
+        with await self.basic_auth():
+            token = await raw_client.login_for_access_token_token(username = username)
         print(token)
         self.tokens[self.login][username] = token.access_token
         return token.access_token
 
-    def post_user(self,
+    async def post_user(self,
         user: model.CreateUser,
     ):
-        with IdContext(self, mode="basic"):
-            user = asyncio.run(raw_client.post_user_users(user))
+        with await self.basic_auth():
+            user = await raw_client.post_user_users(user)
         print(user)
         return user
 
-    def get_domains(self):
-        with IdContext(self, mode="basic"):
-            domains = asyncio.run(raw_client.get_domains_domains(log_request = "force"))
+    async def get_domains(self):
+        with await self.basic_auth():
+            domains = await raw_client.get_domains(log_request = "force")
         print(domains.root)
         return domains
 
-    def get_domain(self,
+    async def get_domain(self,
         domain_name: str,
     ):
-        with IdContext(self, mode="token"):
-            domain = asyncio.run(raw_client.get_domain_domains(domain_name = domain_name, log_request = "normal"))
+        with await self.token_auth():
+            domain = await raw_client.get_domain_domains(domain_name = domain_name, log_request = "normal")
         print(domain)
         return domain

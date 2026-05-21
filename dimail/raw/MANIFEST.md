@@ -14,12 +14,12 @@ Or with uv:
 uv add clientele
 ```
 
-API VERSION: v0.6.7
+API VERSION: Dev on feat/delete_domain at v0.6.7-19-g133d59d
 OPENAPI VERSION: 3.1.0
 CLIENTELE VERSION: 1.11.1
 
 Regenerate using this command:
 
 ```sh
-clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json -o dimail/raw --asyncio --regen
+clientele start-api -u http://localhost:8000/openapi.json -o . --asyncio --regen
 ```

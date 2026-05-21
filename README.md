@@ -24,8 +24,9 @@ deactivate
 ## Update the "raw" client as managed by clientele
 
 ```bash
-clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json -a -r -o dimail/raw
 cd dimail/raw
+clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json -a -r -o .
+# clientele start-api -u http://localhost:8000/openapi.json -a -r -o .
 sed -i -e 's/ = list\[\(.*\)\]/ = pydantic.RootModel[list[\1]]/g' schemas.py
 ```
 

@@ -6,8 +6,6 @@ import enum
 
 import pydantic
 
-class NotFound(pydantic.BaseModel):
-    detail: str
 
 class Address(pydantic.BaseModel):
     domain_name: "DomainName"
@@ -349,6 +347,10 @@ class NewMailbox(pydantic.BaseModel):
     password: str
 
 
+class NotFound(pydantic.BaseModel):
+    detail: str
+
+
 class OptionalDomainName(pydantic.BaseModel):
     pass
 
@@ -557,7 +559,7 @@ class VisibleResources(pydantic.BaseModel):
 
 
 ResponseGetUsersUsersGet = pydantic.RootModel[list[User]]
-ResponseGetDomainsDomainsGet = pydantic.RootModel[list[Domain]]
+ResponseGetDomains = pydantic.RootModel[list[Domain]]
 
 
 class SpecDomainDomains200Response(pydantic.BaseModel):

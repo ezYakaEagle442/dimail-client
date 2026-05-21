@@ -103,14 +103,19 @@ async def check_domain_domains(
     """
     return result
 
-import pydantic
+
 @client.get(
     "/domains/{domain_name}",
-#    response_map={200: schemas.Domain, 422: schemas.HTTPValidationError, 404: schemas.NotFound},
+    response_map={
+        200: schemas.Domain,
+        404: schemas.NotFound,
+        422: schemas.HTTPValidationError,
+    },
 )
 async def get_domain_domains(
-    domain_name: str, result: schemas.Domain #| schemas.HTTPValidationError | schemas.NotFound
-) -> schemas.Domain | schemas.HTTPValidationError:
+    domain_name: str,
+    result: schemas.Domain | schemas.HTTPValidationError | schemas.NotFound,
+) -> schemas.Domain | schemas.HTTPValidationError | schemas.NotFound:
     """Get a domain
 
     Get a domain by name
@@ -164,9 +169,7 @@ async def fix_domain_domains(
 
 
 @client.get("/domains/")
-async def get_domains_domains(
-    result: schemas.ResponseGetDomainsDomainsGet,
-) -> schemas.ResponseGetDomainsDomainsGet:
+async def get_domains(result: schemas.ResponseGetDomains) -> schemas.ResponseGetDomains:
     """Get all domains
 
     Get all domains
