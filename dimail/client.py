@@ -1,9 +1,7 @@
-from .raw import client as raw_client
-from .raw import config as raw_config
-from .raw import schemas as model
+import httpx
+import json
 
-import asyncio
-import clientele
+from . import raw2
 
 class IdContext:
     def __init__(self,
@@ -69,7 +67,6 @@ class Client:
     ):
         self.identities = {}
         self.tokens = {}
-        self.raw_client = raw_client.client
 
         # Those fields will be changed dynamically by the contexts described above.
         self.login = None
@@ -82,10 +79,12 @@ class Client:
 
     def reconfigure(self):
         print(f"Re-configure avec {self.config}")
-        self.raw_client.configure(
-            config = clientele.api.BaseConfig(
-                **self.config
-            )
+        self.raw_client = raw2.dimail_api_client.Client(base_url = "coincoin")
+        self.raw_client.set_httpx_client(
+            httpx.Client(**self.config)
+        )
+        self.raw_client.set_async_httpx_client(
+            httpx.AsyncClient(**self.config)
         )
 
     async def add_identity(self,
@@ -122,7 +121,7 @@ class Client:
 
     async def get_version(self):
         with await self.basic_auth():
-            version = await raw_client.get_version_system_version_get()
+            version = await raw2.system.get_version_system_version_get.asyncio(client = self.raw_client)
         print(version.version)
 
 
@@ -136,29 +135,35 @@ class Client:
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
         with await self.basic_auth():
-            token = await raw_client.login_for_access_token_token(username = username)
+            token = await raw2.token.login_for_access_token_token_get.asyncio(client = self.raw_client, username = username)
         print(token)
         self.tokens[self.login][username] = token.access_token
         return token.access_token
 
     async def post_user(self,
-        user: model.CreateUser,
+        user: raw2.models.CreateUser,
     ):
         with await self.basic_auth():
-            user = await raw_client.post_user_users(user)
-        print(user)
-        return user
+            user = await raw2.users.post_user_users_post.asyncio_detailed(client = self.raw_client, body = user)
+        if user.parsed is None:
+            content = json.loads(user.content.decode())
+            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {user.status_code}, detail = {content['detail']}")
+            raise Exception("Cétoupété", {"infos": user})
+        print(f"Ze niou youser: {user}")
+        return user.parsed
 
     async def get_domains(self):
         with await self.basic_auth():
-            domains = await raw_client.get_domains(log_request = "force")
-        print(domains.root)
+            domains = await raw2.domains.get_domains.asyncio(client = self.raw_client) # log_request = "force")
+        print(domains)
         return domains
 
     async def get_domain(self,
         domain_name: str,
     ):
         with await self.token_auth():
-            domain = await raw_client.get_domain_domains(domain_name = domain_name, log_request = "normal")
+            domain = await raw2.domains.get_domain_domains_domain_name_get.asyncio(client = self.raw_client, domain_name = domain_name)
         print(domain)
         return domain
+
+

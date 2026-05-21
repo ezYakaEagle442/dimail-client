@@ -9,10 +9,10 @@ async def main():
     await client.add_identity(login = "admin", password = "toto")
 
     # Si le serveur API est vierge, il faut créer l'admin:
-    if False:
+    if True:
         with await client.use_identity("admin"):
             await client.post_user(
-                user = dimail.raw.schemas.CreateUser(
+                user = dimail.raw2.models.CreateUser(
                     name = "admin",
                     password = "toto",
                     is_admin = True,
@@ -27,11 +27,8 @@ async def main():
         await client.get_domains()
         try:
             await client.get_domain("example.com")
-        except clientele.api.exceptions.HTTPStatusError as e:
-            print(f"Reason: {e.reason}")
-            print(f"Response: {e.response}")
-            if e.response.status_code == 404:
-                print("Not found")
+        except Exception as e:
+            print(f"Exception: {e}")
 
 
 asyncio.run(main())

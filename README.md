@@ -30,3 +30,6 @@ clientele start-api -u https://api.osprod.dimail1.numerique.gouv.fr/openapi.json
 sed -i -e 's/ = list\[\(.*\)\]/ = pydantic.RootModel[list[\1]]/g' schemas.py
 ```
 
+```bash
+openapi-python-client generate --url http://localhost:8000/openapi.json --output-path dimail/raw2 --overwrite
+```
