@@ -4,8 +4,14 @@ from .address import Address
 from .alias import Alias
 from .allowed import Allowed
 from .api_version import ApiVersion
+from .authentication import Authentication
 from .check_context import CheckContext
 from .check_contexts import CheckContexts
+from .checked_context import CheckedContext
+from .checked_contexts import CheckedContexts
+from .checked_contexts_schemas import CheckedContextsSchemas
+from .conflict import Conflict
+from .context_status import ContextStatus
 from .crash_info import CrashInfo
 from .create_alias import CreateAlias
 from .create_domain import CreateDomain
@@ -19,6 +25,7 @@ from .create_user import CreateUser
 from .delivery import Delivery
 from .domain import Domain
 from .domain_feature import DomainFeature
+from .failed_move import FailedMove
 from .http_validation_error import HTTPValidationError
 from .import_domain import ImportDomain
 from .limit import Limit
@@ -38,12 +45,15 @@ from .mailbox_status import MailboxStatus
 from .mailbox_storage import MailboxStorage
 from .mailbox_type import MailboxType
 from .module_status import ModuleStatus
+from .moving import Moving
 from .moving_alias import MovingAlias
 from .moving_dkim import MovingDkim
 from .moving_mailbox import MovingMailbox
 from .moving_sender import MovingSender
 from .new_mailbox import NewMailbox
 from .not_found import NotFound
+from .permission_denied import PermissionDenied
+from .precondition_failed import PreconditionFailed
 from .pub_alias import PubAlias
 from .rate_limit import RateLimit
 from .schema_name import SchemaName
@@ -74,8 +84,14 @@ __all__ = (
     "Alias",
     "Allowed",
     "ApiVersion",
+    "Authentication",
     "CheckContext",
     "CheckContexts",
+    "CheckedContext",
+    "CheckedContexts",
+    "CheckedContextsSchemas",
+    "Conflict",
+    "ContextStatus",
     "CrashInfo",
     "CreateAlias",
     "CreateDomain",
@@ -89,6 +105,7 @@ __all__ = (
     "Delivery",
     "Domain",
     "DomainFeature",
+    "FailedMove",
     "HTTPValidationError",
     "ImportDomain",
     "Limit",
@@ -108,12 +125,15 @@ __all__ = (
     "MailboxStorage",
     "MailboxType",
     "ModuleStatus",
+    "Moving",
     "MovingAlias",
     "MovingDkim",
     "MovingMailbox",
     "MovingSender",
     "NewMailbox",
     "NotFound",
+    "PermissionDenied",
+    "PreconditionFailed",
     "PubAlias",
     "RateLimit",
     "SchemaName",

@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "api_client"
-version = "Dev on feat/delete_domain at v0.6.7-19-g133d59d"
+version = "Dev on refacto/openapi at v0.6.7-25-g6190707"
 description = "A client library for accessing Dimail API"
 authors = []
 readme = "README.md"

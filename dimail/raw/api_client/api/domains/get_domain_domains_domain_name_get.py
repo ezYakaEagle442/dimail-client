@@ -8,7 +8,9 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.domain import Domain
 from ...models.http_validation_error import HTTPValidationError
+from ...models.moving import Moving
 from ...models.not_found import NotFound
+from ...models.permission_denied import PermissionDenied
 from ...types import Response
 
 
@@ -28,7 +30,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | Domain | HTTPValidationError | NotFound | None:
+) -> Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     if response.status_code == 200:
         response_200 = Domain.from_dict(response.json())
 
@@ -38,10 +40,20 @@ def _parse_response(
         response_401 = cast(Any, None)
         return response_401
 
+    if response.status_code == 403:
+        response_403 = PermissionDenied.from_dict(response.json())
+
+        return response_403
+
     if response.status_code == 404:
         response_404 = NotFound.from_dict(response.json())
 
         return response_404
+
+    if response.status_code == 410:
+        response_410 = Moving.from_dict(response.json())
+
+        return response_410
 
     if response.status_code == 422:
         response_422 = HTTPValidationError.from_dict(response.json())
@@ -56,7 +68,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | Domain | HTTPValidationError | NotFound]:
+) -> Response[Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -69,7 +81,7 @@ def sync_detailed(
     domain_name: str,
     *,
     client: AuthenticatedClient,
-) -> Response[Any | Domain | HTTPValidationError | NotFound]:
+) -> Response[Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     """Get a domain
 
      Get a domain by name
@@ -82,7 +94,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Domain | HTTPValidationError | NotFound]
+        Response[Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied]
     """
 
     kwargs = _get_kwargs(
@@ -100,7 +112,7 @@ def sync(
     domain_name: str,
     *,
     client: AuthenticatedClient,
-) -> Any | Domain | HTTPValidationError | NotFound | None:
+) -> Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     """Get a domain
 
      Get a domain by name
@@ -113,7 +125,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Domain | HTTPValidationError | NotFound
+        Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied
     """
 
     return sync_detailed(
@@ -126,7 +138,7 @@ async def asyncio_detailed(
     domain_name: str,
     *,
     client: AuthenticatedClient,
-) -> Response[Any | Domain | HTTPValidationError | NotFound]:
+) -> Response[Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     """Get a domain
 
      Get a domain by name
@@ -139,7 +151,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | Domain | HTTPValidationError | NotFound]
+        Response[Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied]
     """
 
     kwargs = _get_kwargs(
@@ -155,7 +167,7 @@ async def asyncio(
     domain_name: str,
     *,
     client: AuthenticatedClient,
-) -> Any | Domain | HTTPValidationError | NotFound | None:
+) -> Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     """Get a domain
 
      Get a domain by name
@@ -168,7 +180,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | Domain | HTTPValidationError | NotFound
+        Any | Domain | HTTPValidationError | Moving | NotFound | PermissionDenied
     """
 
     return (

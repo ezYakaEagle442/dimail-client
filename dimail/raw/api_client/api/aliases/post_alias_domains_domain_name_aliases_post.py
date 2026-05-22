@@ -9,6 +9,9 @@ from ...client import AuthenticatedClient, Client
 from ...models.alias import Alias
 from ...models.create_alias import CreateAlias
 from ...models.http_validation_error import HTTPValidationError
+from ...models.moving import Moving
+from ...models.not_found import NotFound
+from ...models.permission_denied import PermissionDenied
 from ...types import Response
 
 
@@ -36,7 +39,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Alias | Any | HTTPValidationError | None:
+) -> Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     if response.status_code == 201:
         response_201 = Alias.from_dict(response.json())
 
@@ -47,15 +50,18 @@ def _parse_response(
         return response_401
 
     if response.status_code == 403:
-        response_403 = cast(Any, None)
+        response_403 = PermissionDenied.from_dict(response.json())
+
         return response_403
 
     if response.status_code == 404:
-        response_404 = cast(Any, None)
+        response_404 = NotFound.from_dict(response.json())
+
         return response_404
 
     if response.status_code == 410:
-        response_410 = cast(Any, None)
+        response_410 = Moving.from_dict(response.json())
+
         return response_410
 
     if response.status_code == 422:
@@ -71,7 +77,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Alias | Any | HTTPValidationError]:
+) -> Response[Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -85,7 +91,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     body: CreateAlias,
-) -> Response[Alias | Any | HTTPValidationError]:
+) -> Response[Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     """Post Alias
 
      Creates an alias in postfix. To create an alias, one must be allowed to manage the domain.
@@ -99,7 +105,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Alias | Any | HTTPValidationError]
+        Response[Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied]
     """
 
     kwargs = _get_kwargs(
@@ -119,7 +125,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     body: CreateAlias,
-) -> Alias | Any | HTTPValidationError | None:
+) -> Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     """Post Alias
 
      Creates an alias in postfix. To create an alias, one must be allowed to manage the domain.
@@ -133,7 +139,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Alias | Any | HTTPValidationError
+        Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied
     """
 
     return sync_detailed(
@@ -148,7 +154,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     body: CreateAlias,
-) -> Response[Alias | Any | HTTPValidationError]:
+) -> Response[Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied]:
     """Post Alias
 
      Creates an alias in postfix. To create an alias, one must be allowed to manage the domain.
@@ -162,7 +168,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Alias | Any | HTTPValidationError]
+        Response[Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied]
     """
 
     kwargs = _get_kwargs(
@@ -180,7 +186,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     body: CreateAlias,
-) -> Alias | Any | HTTPValidationError | None:
+) -> Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied | None:
     """Post Alias
 
      Creates an alias in postfix. To create an alias, one must be allowed to manage the domain.
@@ -194,7 +200,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Alias | Any | HTTPValidationError
+        Alias | Any | HTTPValidationError | Moving | NotFound | PermissionDenied
     """
 
     return (
