@@ -122,9 +122,8 @@ class AsyncClient(BaseClient):
 
     async def get_version(self):
         with await self.basic_auth():
-            version = await raw.system.get_version.asyncio(client = self.raw_client)
-        print(version.version)
-        return version
+            self.last_response = await raw.system.get_version.asyncio_detailed(client = self.raw_client)
+        return self.last_response.parsed
 
 
     async def get_token(self,
@@ -137,36 +136,36 @@ class AsyncClient(BaseClient):
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
         with await self.basic_auth():
-            token = await raw.token.get_token.asyncio(client = self.raw_client, username = username)
-        print(token)
-        self.tokens[self.login][username] = token.access_token
-        return token.access_token
+            self.last_response = await raw.token.get_token.asyncio_detailed(client = self.raw_client, username = username)
+        if self.last_response.parsed is not None:
+            token = self.last_response.parsed.access_token
+            self.tokens[self.login][username] = token
+            return token
+        return None
 
     async def post_user(self,
         user: raw.models.CreateUser,
     ):
         with await self.basic_auth():
-            user = await raw.users.post_user.asyncio_detailed(client = self.raw_client, body = user)
-        if user.parsed is None:
-            content = json.loads(user.content.decode())
-            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {user.status_code}, detail = {content['detail']}")
-            raise Exception("Cétoupété", {"infos": user})
-        print(f"Ze niou youser: {user}")
-        return user.parsed
+            self.last_response = await raw.users.post_user.asyncio_detailed(client = self.raw_client, body = user)
+        if self.last_response.parsed is None:
+            content = json.loads(self.last_response.content.decode())
+            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
+            raise Exception("Cétoupété", {"infos": self.last_response})
+        print(f"Ze niou youser: {self.last_response}")
+        return self.last_response.parsed
 
     async def get_domains(self):
         with await self.basic_auth():
-            domains = await raw.domains.get_domains.asyncio(client = self.raw_client) # log_request = "force")
-        print(domains)
-        return domains
+            self.last_response = await raw.domains.get_domains.asyncio_detailed(client = self.raw_client) # log_request = "force")
+        return self.last_response.parsed
 
     async def get_domain(self,
         domain_name: str,
     ):
         with await self.token_auth():
-            domain = await raw.domains.get_domain.asyncio(client = self.raw_client, domain_name = domain_name)
-        print(domain)
-        return domain
+            domain = await raw.domains.get_domain.asyncio_detailed(client = self.raw_client, domain_name = domain_name)
+        return self.last_response.parsed
 
 class Client(BaseClient):
     ###
@@ -185,8 +184,8 @@ class Client(BaseClient):
 
     def get_version(self):
         with self.basic_auth():
-            version = raw.system.get_version.sync(client = self.raw_client)
-        return version
+            self.last_response = raw.system.get_version.sync_detailed(client = self.raw_client)
+        return self.last_response.parsed
 
     def get_token(self,
         username: str | None = None,
@@ -198,35 +197,36 @@ class Client(BaseClient):
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
         with self.basic_auth():
-            token = raw.token.get_token.sync(client = self.raw_client, username = username)
-        print(token)
-        self.tokens[self.login][username] = token.access_token
-        return token.access_token
+            self.last_response = raw.token.get_token.sync_detailed(client = self.raw_client, username = username)
+        if self.last_response.parsed is not None:
+            token = self.last_response.parsed.access_token
+            print(token)
+            self.tokens[self.login][username] = token
+            return token
+        return None
 
     def post_user(self,
         user: raw.models.CreateUser,
     ):
         with self.basic_auth():
-            user = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
-        if user.parsed is None:
-            content = json.loads(user.content.decode())
-            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {user.status_code}, detail = {content['detail']}")
-            raise Exception("Cétoupété", {"infos": user})
-        print(f"Ze niou youser: {user}")
-        return user.parsed
+            self.last_response = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
+        if self.last_response.parsed is None:
+            content = json.loads(self.last_response.content.decode())
+            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
+            raise Exception("Cétoupété", {"infos": self.last_response})
+        print(f"Ze niou youser: {self.last_response.parsed}")
+        return self.last_response.parsed
 
     def get_domains(self):
         with self.basic_auth():
-            domains = raw.domains.get_domains.sync(client = self.raw_client) # log_request = "force")
-        print(domains)
-        return domains
+            self.last_response = raw.domains.get_domains.sync_detailed(client = self.raw_client) # log_request = "force")
+        return self.last_response.parsed
 
     def get_domain(self,
         domain_name: str,
     ):
         with self.token_auth():
-            domain = raw.domains.get_domain.sync(client = self.raw_client, domain_name = domain_name)
-        print(domain)
-        return domain
+            self.last_response = raw.domains.get_domain.sync_detailed(client = self.raw_client, domain_name = domain_name)
+        return self.last_response.parsed
 
 
