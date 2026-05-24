@@ -11,7 +11,7 @@ async def main():
     # Si le serveur API est vierge, il faut créer l'admin:
     if True:
         with client.use_identity("admin"):
-            await client.post_user(
+            user = await client.post_user(
                 user = dimail.raw.models.CreateUser(
                     name = "admin",
                     password = "admin",
@@ -21,12 +21,16 @@ async def main():
                     identities = [],
                 )
             )
+            print(f"User created: {user}")
 
     with client.use_identity("admin"):
-        await client.get_token()
-        await client.get_domains()
+        token = await client.get_token()
+        print(f"Got token: {token}")
+        domains = await client.get_domains()
+        print(f"Domains: {domains}")
         try:
-            await client.get_domain("example.com")
+            domain = await client.get_domain("example.com")
+            print(f"Domain: {domain}")
         except Exception as e:
             print(f"Exception: {e}")
 
@@ -41,7 +45,7 @@ client.add_identity(login = "admin", password = "admin")
 # Si le serveur API est vierge, il faut créer l'admin:
 if True:
     with client.use_identity("admin"):
-        client.post_user(
+        user = client.post_user(
             user = dimail.raw.models.CreateUser(
                 name = "admin",
                 password = "admin",
@@ -51,12 +55,16 @@ if True:
                 identities = [],
             )
         )
+        print(f"User created: {user}")
 
 with client.use_identity("admin"):
-    client.get_token()
-    client.get_domains()
+    token = client.get_token()
+    print(f"Got token: {token}")
+    domains = client.get_domains()
+    print(f"Domains: {domains}")
     try:
-        client.get_domain("example.com")
+        domain = client.get_domain("example.com")
+        print(f"Domain: {domain}")
     except Exception as e:
         print(f"Exception: {e}")
 

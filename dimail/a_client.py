@@ -1,5 +1,6 @@
 import httpx
 import json
+import logging
 
 from . import base
 from . import raw
@@ -15,15 +16,24 @@ class AsyncClient(base.BaseClient):
     async def token_auth(self):
         return base.IdContext(self, mode = "token", token = await self.get_token())
 
+    async def raw_call(self, auth, method, **kwargs):
+        if auth == "basic":
+            with await self.basic_auth():
+                self.last_response = await method(client = self.raw_client, **kwargs)
+            return self.last_response.parsed
+        elif auth == "token":
+            with await self.token_auth():
+                self.last_response = await method(client = self.raw_client, **kwargs)
+            return self.last_response.parsed
+        else:
+            raise Exception(f"Unknown auth method {auth}")
+
     ###
     ### API verbs
     ###
 
     async def get_version(self):
-        with await self.basic_auth():
-            self.last_response = await raw.system.get_version.asyncio_detailed(client = self.raw_client)
-        return self.last_response.parsed
-
+        return await self.raw_call("basic", raw.system.get_version.asyncio_detailed)
 
     async def get_token(self,
         username: str | None = None,
@@ -34,10 +44,9 @@ class AsyncClient(base.BaseClient):
             username = self.username
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
-        with await self.basic_auth():
-            self.last_response = await raw.token.get_token.asyncio_detailed(client = self.raw_client, username = username)
-        if self.last_response.parsed is not None:
-            token = self.last_response.parsed.access_token
+        token = self.raw_call("basic", raw.token.get_token.asyncio_detailed, username = username)
+        if token is not None:
+            token = token.access_token
             self.tokens[self.login][username] = token
             return token
         return None
@@ -45,6 +54,7 @@ class AsyncClient(base.BaseClient):
     async def post_user(self,
         user: raw.models.CreateUser,
     ):
+        return await self.raw_call("basic", raw.users.post_user.asyncio_detailed, body = user)
         with await self.basic_auth():
             self.last_response = await raw.users.post_user.asyncio_detailed(client = self.raw_client, body = user)
         if self.last_response.parsed is None:
@@ -55,14 +65,10 @@ class AsyncClient(base.BaseClient):
         return self.last_response.parsed
 
     async def get_domains(self):
-        with await self.basic_auth():
-            self.last_response = await raw.domains.get_domains.asyncio_detailed(client = self.raw_client) # log_request = "force")
-        return self.last_response.parsed
+        return await self.raw_call("basic", raw.domains.get_domains.asyncio_detailed)
 
     async def get_domain(self,
         domain_name: str,
     ):
-        with await self.token_auth():
-            domain = await raw.domains.get_domain.asyncio_detailed(client = self.raw_client, domain_name = domain_name)
-        return self.last_response.parsed
+        return await self.raw_call("token", raw.domains.get_domain.asyncio_detailed, domain_name = domain_name)
 

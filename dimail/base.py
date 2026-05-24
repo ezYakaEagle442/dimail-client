@@ -1,5 +1,5 @@
 import httpx
-import json
+import logging
 
 from . import raw
 
@@ -28,11 +28,9 @@ class IdContext:
         self.client.reconfigure()
         
     def __enter__(self):
-        print("On entre")
         return self.client
 
     def __exit__(self, exception_type, exception_value, exception_traceback):
-        print("On sort")
         self.client.config = { key: value for key, value in self.saved_config.items() }
         self.client.reconfigure()
         return False
@@ -52,11 +50,9 @@ class NameContext:
             client.login = username
 
     def __enter__(self):
-        print(f"In NameContext {self.username}")
         return self.client
 
     def __exit__(self, exception_type, exception_value, exception_traceback):
-        print(f"Leaving NameContext {self.username}")
         self.client.username = self.saved_username
         self.client.login = self.saved_login
         return False
@@ -78,7 +74,8 @@ class BaseClient:
         }
 
     def reconfigure(self):
-        print(f"Re-configure avec {self.config}")
+        log = logging.getLogger(__name__)
+        log.debug(f"Re-configuring dimail client with {self.config}")
         self.raw_client = raw.api_client.Client(base_url = "coincoin")
         self.raw_client.set_httpx_client(
             httpx.Client(**self.config)

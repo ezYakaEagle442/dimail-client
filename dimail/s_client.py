@@ -1,6 +1,7 @@
 # This file have been generated automaticaly. Do not edit it manualy.
 import httpx
 import json
+import logging
 
 from . import base
 from . import raw
@@ -16,15 +17,24 @@ class Client(base.BaseClient):
     def token_auth(self):
         return base.IdContext(self, mode = "token", token = self.get_token())
 
+    def raw_call(self, auth, method, **kwargs):
+        if auth == "basic":
+            with self.basic_auth():
+                self.last_response = method(client = self.raw_client, **kwargs)
+            return self.last_response.parsed
+        elif auth == "token":
+            with self.token_auth():
+                self.last_response = method(client = self.raw_client, **kwargs)
+            return self.last_response.parsed
+        else:
+            raise Exception(f"Unknown auth method {auth}")
+
     ###
     ### API verbs
     ###
 
     def get_version(self):
-        with self.basic_auth():
-            self.last_response = raw.system.get_version.sync_detailed(client = self.raw_client)
-        return self.last_response.parsed
-
+        return self.raw_call("basic", raw.system.get_version.sync_detailed)
 
     def get_token(self,
         username: str | None = None,
@@ -35,10 +45,9 @@ class Client(base.BaseClient):
             username = self.username
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
-        with self.basic_auth():
-            self.last_response = raw.token.get_token.sync_detailed(client = self.raw_client, username = username)
-        if self.last_response.parsed is not None:
-            token = self.last_response.parsed.access_token
+        token = self.raw_call("basic", raw.token.get_token.sync_detailed, username = username)
+        if token is not None:
+            token = token.access_token
             self.tokens[self.login][username] = token
             return token
         return None
@@ -46,6 +55,7 @@ class Client(base.BaseClient):
     def post_user(self,
         user: raw.models.CreateUser,
     ):
+        return self.raw_call("basic", raw.users.post_user.sync_detailed, body = user)
         with self.basic_auth():
             self.last_response = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
         if self.last_response.parsed is None:
@@ -56,14 +66,10 @@ class Client(base.BaseClient):
         return self.last_response.parsed
 
     def get_domains(self):
-        with self.basic_auth():
-            self.last_response = raw.domains.get_domains.sync_detailed(client = self.raw_client) # log_request = "force")
-        return self.last_response.parsed
+        return self.raw_call("basic", raw.domains.get_domains.sync_detailed)
 
     def get_domain(self,
         domain_name: str,
     ):
-        with self.token_auth():
-            domain = raw.domains.get_domain.sync_detailed(client = self.raw_client, domain_name = domain_name)
-        return self.last_response.parsed
+        return self.raw_call("token", raw.domains.get_domain.sync_detailed, domain_name = domain_name)
 
