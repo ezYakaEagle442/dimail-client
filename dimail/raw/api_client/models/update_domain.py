@@ -29,6 +29,7 @@ class UpdateDomain:
         public_alias (bool | None | Unset):
         public_alias_rules (list[str] | None | Unset):
         webmail (None | str | Unset):
+        store_name (None | str | Unset):
     """
 
     delivery: Delivery | None | Unset = UNSET
@@ -44,6 +45,7 @@ class UpdateDomain:
     public_alias: bool | None | Unset = UNSET
     public_alias_rules: list[str] | None | Unset = UNSET
     webmail: None | str | Unset = UNSET
+    store_name: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -133,6 +135,12 @@ class UpdateDomain:
         else:
             webmail = self.webmail
 
+        store_name: None | str | Unset
+        if isinstance(self.store_name, Unset):
+            store_name = UNSET
+        else:
+            store_name = self.store_name
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -162,6 +170,8 @@ class UpdateDomain:
             field_dict["public_alias_rules"] = public_alias_rules
         if webmail is not UNSET:
             field_dict["webmail"] = webmail
+        if store_name is not UNSET:
+            field_dict["store_name"] = store_name
 
         return field_dict
 
@@ -310,6 +320,15 @@ class UpdateDomain:
 
         webmail = _parse_webmail(d.pop("webmail", UNSET))
 
+        def _parse_store_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        store_name = _parse_store_name(d.pop("store_name", UNSET))
+
         update_domain = cls(
             delivery=delivery,
             transport=transport,
@@ -324,6 +343,7 @@ class UpdateDomain:
             public_alias=public_alias,
             public_alias_rules=public_alias_rules,
             webmail=webmail,
+            store_name=store_name,
         )
 
         update_domain.additional_properties = d

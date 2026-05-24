@@ -72,6 +72,7 @@ class Domain:
             transport (None | str | Unset):
             public_alias (bool | Unset):  Default: False.
             public_alias_rules (list[str] | Unset):
+            store_name (None | str | Unset):
             domain_exist (TestResult | Unset):
             mx (TestResult | Unset):
             cname_imap (TestResult | Unset):
@@ -100,6 +101,7 @@ class Domain:
     transport: None | str | Unset = UNSET
     public_alias: bool | Unset = False
     public_alias_rules: list[str] | Unset = UNSET
+    store_name: None | str | Unset = UNSET
     domain_exist: TestResult | Unset = UNSET
     mx: TestResult | Unset = UNSET
     cname_imap: TestResult | Unset = UNSET
@@ -177,6 +179,12 @@ class Domain:
         if not isinstance(self.public_alias_rules, Unset):
             public_alias_rules = self.public_alias_rules
 
+        store_name: None | str | Unset
+        if isinstance(self.store_name, Unset):
+            store_name = UNSET
+        else:
+            store_name = self.store_name
+
         domain_exist: dict[str, Any] | Unset = UNSET
         if not isinstance(self.domain_exist, Unset):
             domain_exist = self.domain_exist.to_dict()
@@ -252,6 +260,8 @@ class Domain:
             field_dict["public_alias"] = public_alias
         if public_alias_rules is not UNSET:
             field_dict["public_alias_rules"] = public_alias_rules
+        if store_name is not UNSET:
+            field_dict["store_name"] = store_name
         if domain_exist is not UNSET:
             field_dict["domain_exist"] = domain_exist
         if mx is not UNSET:
@@ -370,6 +380,15 @@ class Domain:
 
         public_alias_rules = cast(list[str], d.pop("public_alias_rules", UNSET))
 
+        def _parse_store_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        store_name = _parse_store_name(d.pop("store_name", UNSET))
+
         _domain_exist = d.pop("domain_exist", UNSET)
         domain_exist: TestResult | Unset
         if isinstance(_domain_exist, Unset):
@@ -463,6 +482,7 @@ class Domain:
             transport=transport,
             public_alias=public_alias,
             public_alias_rules=public_alias_rules,
+            store_name=store_name,
             domain_exist=domain_exist,
             mx=mx,
             cname_imap=cname_imap,
