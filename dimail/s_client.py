@@ -65,6 +65,11 @@ class Client(base.BaseClient):
         print(f"Ze niou youser: {self.last_response}")
         return self.last_response.parsed
 
+    def post_domain(self,
+        domain: raw.models.CreateDomain,
+    ):
+        return self.raw_call("basic", raw.domains.post_domain.sync_detailed, body = domain)
+
     def get_domains(self):
         return self.raw_call("basic", raw.domains.get_domains.sync_detailed)
 

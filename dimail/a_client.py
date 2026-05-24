@@ -44,7 +44,7 @@ class AsyncClient(base.BaseClient):
             username = self.username
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
-        token = self.raw_call("basic", raw.token.get_token.asyncio_detailed, username = username)
+        token = await self.raw_call("basic", raw.token.get_token.asyncio_detailed, username = username)
         if token is not None:
             token = token.access_token
             self.tokens[self.login][username] = token
@@ -63,6 +63,11 @@ class AsyncClient(base.BaseClient):
             raise Exception("Cétoupété", {"infos": self.last_response})
         print(f"Ze niou youser: {self.last_response}")
         return self.last_response.parsed
+
+    async def post_domain(self,
+        domain: raw.models.CreateDomain,
+    ):
+        return await self.raw_call("basic", raw.domains.post_domain.asyncio_detailed, body = domain)
 
     async def get_domains(self):
         return await self.raw_call("basic", raw.domains.get_domains.asyncio_detailed)

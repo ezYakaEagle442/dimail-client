@@ -67,6 +67,10 @@ with client.use_identity("admin"):
         print(f"Domain: {domain}")
     except Exception as e:
         print(f"Exception: {e}")
-
+    domain = client.post_domain(dimail.raw.models.CreateDomain(
+        name = "example.com",
+        features = [ dimail.raw.models.DomainFeature.MAILBOX ],
+    ))
+    print(f"New domain: {domain}")
 
 
