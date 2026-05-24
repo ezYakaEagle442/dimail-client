@@ -61,7 +61,7 @@ class NameContext:
         self.client.login = self.saved_login
         return False
 
-class Client:
+class BaseClient:
     def __init__(self,
         url: str,
     ):
@@ -87,7 +87,7 @@ class Client:
             httpx.AsyncClient(**self.config)
         )
 
-    async def add_identity(self,
+    def add_identity(self,
         login: str,
         password: str,
     ):
@@ -97,14 +97,15 @@ class Client:
         self.identities[login]["password"] = password
 
         # Try to get version to see if the creds are valid
-        with await self.use_identity(login):
-            await self.get_version()
+        #with await self.use_identity(login):
+        #    await self.get_version()
 
-    async def use_identity(self,
+    def use_identity(self,
         username: str,
     ):
         return NameContext(self, username = username)
 
+class AsyncClient(BaseClient):
     ###
     ### Auth contexts
     ###
@@ -123,6 +124,7 @@ class Client:
         with await self.basic_auth():
             version = await raw.system.get_version.asyncio(client = self.raw_client)
         print(version.version)
+        return version
 
 
     async def get_token(self,
@@ -163,6 +165,67 @@ class Client:
     ):
         with await self.token_auth():
             domain = await raw.domains.get_domain.asyncio(client = self.raw_client, domain_name = domain_name)
+        print(domain)
+        return domain
+
+class Client(BaseClient):
+    ###
+    ### Auth contexts
+    ###
+
+    def basic_auth(self):
+        return IdContext(self, mode = "basic")
+
+    def token_auth(self):
+        return IdContext(self, mode = "token", token = self.get_token())
+
+    ###
+    ### API verbs
+    ###
+
+    def get_version(self):
+        with self.basic_auth():
+            version = raw.system.get_version.sync(client = self.raw_client)
+        return version
+
+    def get_token(self,
+        username: str | None = None,
+    ):
+        if self.login not in self.tokens:
+            self.tokens[self.login] = {}
+        if username is None:
+            username = self.username
+        if username in self.tokens[self.login]:
+            return self.tokens[self.login][username]
+        with self.basic_auth():
+            token = raw.token.get_token.sync(client = self.raw_client, username = username)
+        print(token)
+        self.tokens[self.login][username] = token.access_token
+        return token.access_token
+
+    def post_user(self,
+        user: raw.models.CreateUser,
+    ):
+        with self.basic_auth():
+            user = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
+        if user.parsed is None:
+            content = json.loads(user.content.decode())
+            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {user.status_code}, detail = {content['detail']}")
+            raise Exception("Cétoupété", {"infos": user})
+        print(f"Ze niou youser: {user}")
+        return user.parsed
+
+    def get_domains(self):
+        with self.basic_auth():
+            domains = raw.domains.get_domains.sync(client = self.raw_client) # log_request = "force")
+        print(domains)
+        return domains
+
+    def get_domain(self,
+        domain_name: str,
+    ):
+        with self.token_auth():
+            domain = raw.domains.get_domain.sync(client = self.raw_client, domain_name = domain_name)
         print(domain)
         return domain
 
