@@ -2,6 +2,7 @@
 
 use strict;
 
+print "# This file have been generated automaticaly. Do not edit it manualy.\n";
 while (my $line = <>) {
 	$line =~ s/\bawait\s+//g;
 	$line =~ s/\basync\s+//g;

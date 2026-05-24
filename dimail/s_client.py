@@ -1,3 +1,4 @@
+# This file have been generated automaticaly. Do not edit it manualy.
 import httpx
 import json
 
