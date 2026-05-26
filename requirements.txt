@@ -2,3 +2,4 @@ openapi-python-client
 ruff
 python-dotenv
 httpx
+pytest
