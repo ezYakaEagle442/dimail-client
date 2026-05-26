@@ -45,7 +45,7 @@ class AsyncClient(base.BaseClient):
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
         token = await self.raw_call("basic", raw.token.get_token.asyncio_detailed, username = username)
-        if token is not None:
+        if isinstance(token, raw.models.Token):
             token = token.access_token
             self.tokens[self.login][username] = token
             return token
@@ -55,14 +55,14 @@ class AsyncClient(base.BaseClient):
         user: raw.models.CreateUser,
     ):
         return await self.raw_call("basic", raw.users.post_user.asyncio_detailed, body = user)
-        with await self.basic_auth():
-            self.last_response = await raw.users.post_user.asyncio_detailed(client = self.raw_client, body = user)
-        if self.last_response.parsed is None:
-            content = json.loads(self.last_response.content.decode())
-            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
-            raise Exception("Cétoupété", {"infos": self.last_response})
-        print(f"Ze niou youser: {self.last_response}")
-        return self.last_response.parsed
+        # with await self.basic_auth():
+        #     self.last_response = await raw.users.post_user.asyncio_detailed(client = self.raw_client, body = user)
+        # if self.last_response.parsed is None:
+        #     content = json.loads(self.last_response.content.decode())
+        #     print(f"Je ne dirais pas que c'est un échec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
+        #     raise Exception("Cétoupété", {"infos": self.last_response})
+        # print(f"Ze niou youser: {self.last_response}")
+        # return self.last_response.parsed
 
     async def post_domain(self,
         domain: raw.models.CreateDomain,
@@ -77,3 +77,7 @@ class AsyncClient(base.BaseClient):
     ):
         return await self.raw_call("token", raw.domains.get_domain.asyncio_detailed, domain_name = domain_name)
 
+
+    async def shutdown(self):
+        return await self.raw_call("basic", raw.system.internal_shutdown.asyncio_detailed)
+        

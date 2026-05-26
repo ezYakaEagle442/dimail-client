@@ -46,7 +46,7 @@ class Client(base.BaseClient):
         if username in self.tokens[self.login]:
             return self.tokens[self.login][username]
         token = self.raw_call("basic", raw.token.get_token.sync_detailed, username = username)
-        if token is not None:
+        if isinstance(token, raw.models.Token):
             token = token.access_token
             self.tokens[self.login][username] = token
             return token
@@ -56,14 +56,14 @@ class Client(base.BaseClient):
         user: raw.models.CreateUser,
     ):
         return self.raw_call("basic", raw.users.post_user.sync_detailed, body = user)
-        with self.basic_auth():
-            self.last_response = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
-        if self.last_response.parsed is None:
-            content = json.loads(self.last_response.content.decode())
-            print(f"Je ne dirais pas que c'est un échaec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
-            raise Exception("Cétoupété", {"infos": self.last_response})
-        print(f"Ze niou youser: {self.last_response}")
-        return self.last_response.parsed
+        # with self.basic_auth():
+        #     self.last_response = raw.users.post_user.sync_detailed(client = self.raw_client, body = user)
+        # if self.last_response.parsed is None:
+        #     content = json.loads(self.last_response.content.decode())
+        #     print(f"Je ne dirais pas que c'est un échec, mais enfin, ça n'a pas marché: code = {self.last_response.status_code}, detail = {content['detail']}")
+        #     raise Exception("Cétoupété", {"infos": self.last_response})
+        # print(f"Ze niou youser: {self.last_response}")
+        # return self.last_response.parsed
 
     def post_domain(self,
         domain: raw.models.CreateDomain,
@@ -78,3 +78,7 @@ class Client(base.BaseClient):
     ):
         return self.raw_call("token", raw.domains.get_domain.sync_detailed, domain_name = domain_name)
 
+
+    def shutdown(self):
+        return self.raw_call("basic", raw.system.internal_shutdown.sync_detailed)
+        
