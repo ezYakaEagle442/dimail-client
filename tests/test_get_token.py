@@ -1,7 +1,6 @@
 import pytest
 import dimail 
 
-
 def test_client_get_token_ok(client):
     with client.use_identity("admin"):
         token = client.get_token()
