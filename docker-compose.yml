@@ -1,0 +1,18 @@
+name: dimail-client
+
+services:
+  api:
+    image: registry.mim-libre.fr/dimail/dimail-api:v0.6.7
+    restart: on-failure
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      DIMAIL_MODE: FAKE
+      DIMAIL_JWT_SECRET: "Tressecret"
+      DIMAIL_TECH_DOMAIN: "new1.nox.numerique.gouv.fr"
+      DIMAIL_MYSELF: "recent"
+      DIMAIL_OTHERS: '{}'
+    ports:
+      - "8022:8000"
+    cap_add:
+      - NET_RAW
