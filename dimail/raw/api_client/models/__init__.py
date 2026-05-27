@@ -15,6 +15,7 @@ from .context_status import ContextStatus
 from .crash_info import CrashInfo
 from .create_alias import CreateAlias
 from .create_domain import CreateDomain
+from .create_forward import CreateForward
 from .create_identity import CreateIdentity
 from .create_mailbox import CreateMailbox
 from .create_mailbox_2 import CreateMailbox2
@@ -26,6 +27,7 @@ from .delivery import Delivery
 from .domain import Domain
 from .domain_feature import DomainFeature
 from .failed_move import FailedMove
+from .forward import Forward
 from .http_validation_error import HTTPValidationError
 from .import_domain import ImportDomain
 from .limit import Limit
@@ -68,6 +70,7 @@ from .token import Token
 from .update_alias import UpdateAlias
 from .update_database import UpdateDatabase
 from .update_domain import UpdateDomain
+from .update_forward import UpdateForward
 from .update_mailbox import UpdateMailbox
 from .update_mailbox_2 import UpdateMailbox2
 from .update_mailbox_extra import UpdateMailboxExtra
@@ -95,6 +98,7 @@ __all__ = (
     "CrashInfo",
     "CreateAlias",
     "CreateDomain",
+    "CreateForward",
     "CreateIdentity",
     "CreateMailbox",
     "CreateMailbox2",
@@ -106,6 +110,7 @@ __all__ = (
     "Domain",
     "DomainFeature",
     "FailedMove",
+    "Forward",
     "HTTPValidationError",
     "ImportDomain",
     "Limit",
@@ -148,6 +153,7 @@ __all__ = (
     "UpdateAlias",
     "UpdateDatabase",
     "UpdateDomain",
+    "UpdateForward",
     "UpdateMailbox",
     "UpdateMailbox2",
     "UpdateMailboxExtra",

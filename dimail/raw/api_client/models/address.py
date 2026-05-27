@@ -19,6 +19,7 @@ class Address:
         user_name (str):
         is_alias (bool | Unset):  Default: False.
         is_mailbox (bool | Unset):  Default: False.
+        is_forward (bool | Unset):  Default: False.
         is_ox (bool | Unset):  Default: False.
         ox_primary_email (None | str | Unset):
         ox_senders (list[str] | None | Unset):
@@ -28,6 +29,7 @@ class Address:
     user_name: str
     is_alias: bool | Unset = False
     is_mailbox: bool | Unset = False
+    is_forward: bool | Unset = False
     is_ox: bool | Unset = False
     ox_primary_email: None | str | Unset = UNSET
     ox_senders: list[str] | None | Unset = UNSET
@@ -41,6 +43,8 @@ class Address:
         is_alias = self.is_alias
 
         is_mailbox = self.is_mailbox
+
+        is_forward = self.is_forward
 
         is_ox = self.is_ox
 
@@ -71,6 +75,8 @@ class Address:
             field_dict["is_alias"] = is_alias
         if is_mailbox is not UNSET:
             field_dict["is_mailbox"] = is_mailbox
+        if is_forward is not UNSET:
+            field_dict["is_forward"] = is_forward
         if is_ox is not UNSET:
             field_dict["is_ox"] = is_ox
         if ox_primary_email is not UNSET:
@@ -90,6 +96,8 @@ class Address:
         is_alias = d.pop("is_alias", UNSET)
 
         is_mailbox = d.pop("is_mailbox", UNSET)
+
+        is_forward = d.pop("is_forward", UNSET)
 
         is_ox = d.pop("is_ox", UNSET)
 
@@ -124,6 +132,7 @@ class Address:
             user_name=user_name,
             is_alias=is_alias,
             is_mailbox=is_mailbox,
+            is_forward=is_forward,
             is_ox=is_ox,
             ox_primary_email=ox_primary_email,
             ox_senders=ox_senders,

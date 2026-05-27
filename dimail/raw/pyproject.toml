@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "api_client"
-version = "Dev on main at v0.7.2-12-g2a92613"
+version = "Dev on feat/smtp_forwards at v0.7.2-22-g83721cd"
 description = "A client library for accessing Dimail API"
 authors = []
 readme = "README.md"

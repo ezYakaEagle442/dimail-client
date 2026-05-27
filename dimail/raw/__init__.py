@@ -8,6 +8,7 @@ from . import users
 from . import aliases
 from . import code
 from . import domains
+from . import forwards
 from . import identities
 from . import mailboxes
 from . import my_stuff
